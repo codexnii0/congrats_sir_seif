@@ -29,28 +29,48 @@ async def on_ready():
 
 @bot.command()
 async def ily(ctx):
+    # Delete the command message
+    try:
+        await ctx.message.delete()
+    except discord.Forbidden:
+        # Bot doesn't have permission to delete messages
+        pass
+
     # Get the users
     user1 = ctx.guild.get_member(USER_ID_1)
     user2 = ctx.guild.get_member(USER_ID_2)
 
-    # Decide who to ping
-    if ctx.author.id == USER_ID_1:
-        target = user2
-    elif ctx.author.id == USER_ID_2:
-        target = user1
-    else:
-        await ctx.send(f"bawal po muna third-wheel {ctx.author.mention} hehe")
-        return
-
     # Get general channel
     general_channel = bot.get_channel(GENERAL_CHANNEL_ID)
 
-    if target and general_channel:
-        await general_channel.send(
-            f"I love you boss hehe {target.mention} - from {ctx.author.mention} :>>"
-        )
+    # Decide who to ping
+    if ctx.author.id == USER_ID_1:
+        target = user2
+        if target and general_channel:
+            await general_channel.send(
+                f"I love you boss hehe {target.mention} - from ur bb {ctx.author.mention} :>>"
+                    )
+        else:
+            await ctx.send("wala bebe mo dito boss hehe")
+    elif ctx.author.id == USER_ID_2:
+        target = user1
+        if target and general_channel:
+            await general_channel.send(
+                f"I love you boss hehe {target.mention} - from ur bb {ctx.author.mention} :>>"
+                    )
+        else:
+            await ctx.send("wala bebe mo dito boss hehe")
     else:
-        await ctx.send("wala bebe mo dito boss hehe")
+        # Third-wheel message also goes to #general
+        if general_channel:
+            await general_channel.send(
+                f"bawal po muna third-wheel {ctx.author.mention} hehe"
+                )
+        else:
+            await ctx.send(
+                f"bawal po muna third-wheel {ctx.author.mention} hehe"
+                )
+
 
 
 # Flask server for 24/7 uptime
